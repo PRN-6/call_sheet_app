@@ -25,7 +25,7 @@ function suggestNextSceneTime(scenes: Scene[], generalCallTime: string): string 
   if (!Number.isFinite(minutes) || minutes > 23 * 60) {
     return '09:00'
   }
-  const nextMinutes = Math.min(minutes + 60, 23 * 60 + 30)
+  const nextMinutes = Math.min(minutes + 60, 23 * 60 + 59)
   const h = String(Math.floor(nextMinutes / 60)).padStart(2, '0')
   const m = String(nextMinutes % 60).padStart(2, '0')
   return `${h}:${m}`
@@ -143,7 +143,7 @@ export function SceneScheduleSection({
                       <td className="px-4 py-2.5 align-top font-semibold tabular-nums text-[#20211F]">
                         {scene.sceneNumber}
                       </td>
-                      <td className="px-4 py-2.5 align-top leading-snug text-[#20211F]">
+                      <td className="px-4 py-2.5 align-top leading-snug break-words text-[#20211F]">
                         {scene.description}
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 align-top font-medium tabular-nums text-[#20211F]">
@@ -218,7 +218,7 @@ export function SceneScheduleSection({
                       </Button>
                     </div>
                   </div>
-                  <p className="mt-1.5 text-[13.5px] leading-snug text-[#20211F]">
+                  <p className="mt-1.5 text-[13.5px] leading-snug break-words text-[#20211F]">
                     {scene.description}
                   </p>
                 </div>

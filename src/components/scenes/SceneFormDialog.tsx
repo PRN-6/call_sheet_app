@@ -158,6 +158,12 @@ function SceneFormBody({
           rows={3}
           value={description}
           onChange={(e) => handleFieldChange('description', e.target.value)}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault()
+              e.currentTarget.form?.requestSubmit()
+            }
+          }}
           placeholder="e.g. INT. FERRY CABIN — DAY — Nora and Sam argue by the window"
           hasError={Boolean(errors.description)}
           aria-describedby={

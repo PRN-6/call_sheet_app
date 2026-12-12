@@ -75,4 +75,48 @@ describe('validation and formatting', () => {
     expect(validateCallSheetData(draftPayload, 'draft').ok).toBe(true)
     expect(validateCallSheetData(draftPayload, 'shared').ok).toBe(false)
   })
+
+  it('sanitizes control characters, rejects duplicate IDs, and prevents prototype pollution', () => {
+    const maliciousJson = JSON.parse(
+      '{"__proto__":{"polluted":"yes"},"v":1,"shootDetails":{"productionName":"Night\\u0000 Shoot","shootDate":"2026-12-12","location":"Stage 1\\u0007","generalCallTime":"07:00","productionNotes":"Line 1\\nLine 2\\u0000"},"scenes":[{"id":"dup","sceneNumber":"1","description":"A","shootingTime":"08:00"},{"id":"dup","sceneNumber":"2","description":"B","shootingTime":"09:00"}],"cast":[]}',
+    )
+
+    const dupResult = validateCallSheetData(maliciousJson, 'shared')
+    expect(dupResult.ok).toBe(false)
+
+    maliciousJson.scenes[1].id = 'unique_2'
+    const okResult = validateCallSheetData(maliciousJson, 'shared')
+    expect(okResult.ok).toBe(true)
+    if (okResult.ok) {
+      expect(okResult.data.shootDetails.productionName).toBe('Night Shoot')
+      expect(okResult.data.shootDetails.location).toBe('Stage 1')
+      expect(okResult.data.shootDetails.productionNotes).toBe('Line 1\nLine 2')
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+    }
+  })
+
+  it('rejects oversized scene or cast arrays cleanly', () => {
+    const tooManyScenes = Array.from({ length: 201 }, (_, idx) => ({
+      id: `s_${idx}`,
+      sceneNumber: String(idx + 1),
+      description: 'Test scene',
+      shootingTime: '08:00',
+    }))
+    const res = validateCallSheetData(
+      {
+        version: 1,
+        shootDetails: {
+          productionName: 'Feature',
+          shootDate: '2026-12-12',
+          location: 'Stage',
+          generalCallTime: '07:00',
+          productionNotes: '',
+        },
+        scenes: tooManyScenes,
+        cast: [],
+      },
+      'shared',
+    )
+    expect(res.ok).toBe(false)
+  })
 })

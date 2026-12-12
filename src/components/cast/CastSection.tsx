@@ -121,10 +121,10 @@ export function CastSection({
                       key={member.id}
                       className="transition-colors duration-100 hover:bg-[#FAF9F6]/70"
                     >
-                      <td className="px-4 py-2.5 font-medium text-[#20211F]">
+                      <td className="px-4 py-2.5 font-medium break-words text-[#20211F]">
                         {member.actorName}
                       </td>
-                      <td className="px-4 py-2.5 text-[#777873]">
+                      <td className="px-4 py-2.5 break-words text-[#777873]">
                         {member.characterName}
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 font-medium tabular-nums text-[#20211F]">

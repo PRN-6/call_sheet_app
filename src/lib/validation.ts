@@ -16,6 +16,18 @@ export type CastFormErrors = Partial<
   Record<'actorName' | 'characterName' | 'callTime', string>
 >
 
+/** Strips ASCII control characters from single-line strings (preserving normal whitespace). */
+function sanitizeSingleLine(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  return value.replace(/[\u0000-\u001F\u007F]/g, '')
+}
+
+/** Strips dangerous control characters from multi-line notes while keeping newlines and tabs. */
+function sanitizeMultiLine(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+}
+
 export function isValidTime24(value: string): boolean {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value.trim())
 }
@@ -137,6 +149,7 @@ function validateSceneRecord(
   if (
     typeof id !== 'string' ||
     !id.trim() ||
+    id.trim().length > 64 ||
     typeof sceneNumber !== 'string' ||
     typeof description !== 'string' ||
     typeof shootingTime !== 'string'
@@ -144,29 +157,39 @@ function validateSceneRecord(
     return { ok: false, error: `Scene entry #${index + 1} is missing required fields.` }
   }
 
+  const cleanNumber = sanitizeSingleLine(sceneNumber).trim()
+  const cleanDescription = sanitizeSingleLine(description).trim()
+  const cleanTime = shootingTime.trim()
+
   if (strictRequiredFields) {
     const fieldErrors = validateSceneInput({
-      sceneNumber,
-      description,
-      shootingTime,
+      sceneNumber: cleanNumber,
+      description: cleanDescription,
+      shootingTime: cleanTime,
     })
     if (hasValidationErrors(fieldErrors)) {
       return {
         ok: false,
-        error: `Scene "${sceneNumber || `#${index + 1}`}" contains invalid data.`,
+        error: `Scene "${cleanNumber || `#${index + 1}`}" contains invalid data.`,
       }
     }
-  } else if (!isValidTime24(shootingTime)) {
-    return { ok: false, error: `Scene entry #${index + 1} has an invalid time.` }
+  } else {
+    if (
+      !isValidTime24(cleanTime) ||
+      cleanNumber.length > 20 ||
+      cleanDescription.length > 240
+    ) {
+      return { ok: false, error: `Scene entry #${index + 1} contains invalid data.` }
+    }
   }
 
   return {
     ok: true,
     scene: {
-      id: id.trim(),
-      sceneNumber: sceneNumber.trim(),
-      description: description.trim(),
-      shootingTime: shootingTime.trim(),
+      id: sanitizeSingleLine(id).trim(),
+      sceneNumber: cleanNumber,
+      description: cleanDescription,
+      shootingTime: cleanTime,
     },
   }
 }
@@ -184,6 +207,7 @@ function validateCastRecord(
   if (
     typeof id !== 'string' ||
     !id.trim() ||
+    id.trim().length > 64 ||
     typeof actorName !== 'string' ||
     typeof characterName !== 'string' ||
     typeof callTime !== 'string'
@@ -191,29 +215,39 @@ function validateCastRecord(
     return { ok: false, error: `Cast entry #${index + 1} is missing required fields.` }
   }
 
+  const cleanActor = sanitizeSingleLine(actorName).trim()
+  const cleanCharacter = sanitizeSingleLine(characterName).trim()
+  const cleanTime = callTime.trim()
+
   if (strictRequiredFields) {
     const fieldErrors = validateCastInput({
-      actorName,
-      characterName,
-      callTime,
+      actorName: cleanActor,
+      characterName: cleanCharacter,
+      callTime: cleanTime,
     })
     if (hasValidationErrors(fieldErrors)) {
       return {
         ok: false,
-        error: `Cast member "${actorName || `#${index + 1}`}" contains invalid data.`,
+        error: `Cast member "${cleanActor || `#${index + 1}`}" contains invalid data.`,
       }
     }
-  } else if (!isValidTime24(callTime)) {
-    return { ok: false, error: `Cast entry #${index + 1} has an invalid call time.` }
+  } else {
+    if (
+      !isValidTime24(cleanTime) ||
+      cleanActor.length > 100 ||
+      cleanCharacter.length > 100
+    ) {
+      return { ok: false, error: `Cast entry #${index + 1} contains invalid data.` }
+    }
   }
 
   return {
     ok: true,
     member: {
-      id: id.trim(),
-      actorName: actorName.trim(),
-      characterName: characterName.trim(),
-      callTime: callTime.trim(),
+      id: sanitizeSingleLine(id).trim(),
+      actorName: cleanActor,
+      characterName: cleanCharacter,
+      callTime: cleanTime,
     },
   }
 }
@@ -258,12 +292,17 @@ export function validateCallSheetData(
     return { ok: false, error: 'Shoot details contain invalid field types.' }
   }
 
+  const cleanProductionName = sanitizeSingleLine(productionName)
+  const cleanLocation = sanitizeSingleLine(location)
+  const cleanNotes =
+    typeof productionNotes === 'string' ? sanitizeMultiLine(productionNotes) : ''
+
   const normalizedDetails: ShootDetails = {
-    productionName: mode === 'shared' ? productionName.trim() : productionName,
+    productionName: mode === 'shared' ? cleanProductionName.trim() : cleanProductionName,
     shootDate: shootDate.trim(),
-    location: mode === 'shared' ? location.trim() : location,
+    location: mode === 'shared' ? cleanLocation.trim() : cleanLocation,
     generalCallTime: generalCallTime.trim(),
-    productionNotes: typeof productionNotes === 'string' ? productionNotes : '',
+    productionNotes: cleanNotes,
   }
 
   if (mode === 'shared') {
@@ -276,8 +315,14 @@ export function validateCallSheetData(
       }
     }
   } else {
-    if (!isValidISODate(normalizedDetails.shootDate) || !isValidTime24(normalizedDetails.generalCallTime)) {
-      return { ok: false, error: 'Saved shoot date or call time is invalid.' }
+    if (
+      !isValidISODate(normalizedDetails.shootDate) ||
+      !isValidTime24(normalizedDetails.generalCallTime) ||
+      normalizedDetails.productionName.length > 120 ||
+      normalizedDetails.location.length > 200 ||
+      normalizedDetails.productionNotes.length > 2000
+    ) {
+      return { ok: false, error: 'Saved shoot details contain invalid values.' }
     }
   }
 
@@ -290,16 +335,26 @@ export function validateCallSheetData(
   }
 
   const scenes: Scene[] = []
+  const seenSceneIds = new Set<string>()
   for (let i = 0; i < raw.scenes.length; i += 1) {
     const parsed = validateSceneRecord(raw.scenes[i], i, mode === 'shared')
     if (!parsed.ok) return parsed
+    if (seenSceneIds.has(parsed.scene.id)) {
+      return { ok: false, error: 'Duplicate scene identifier found in schedule.' }
+    }
+    seenSceneIds.add(parsed.scene.id)
     scenes.push(parsed.scene)
   }
 
   const cast: CastMember[] = []
+  const seenCastIds = new Set<string>()
   for (let i = 0; i < raw.cast.length; i += 1) {
     const parsed = validateCastRecord(raw.cast[i], i, mode === 'shared')
     if (!parsed.ok) return parsed
+    if (seenCastIds.has(parsed.member.id)) {
+      return { ok: false, error: 'Duplicate cast identifier found in cast list.' }
+    }
+    seenCastIds.add(parsed.member.id)
     cast.push(parsed.member)
   }
 

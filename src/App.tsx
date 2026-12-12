@@ -43,6 +43,10 @@ function EditorWorkspace() {
   const [shareOpen, setShareOpen] = useState(false)
   const [forceShowErrors, setForceShowErrors] = useState(false)
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [location.pathname])
+
   const handlePrint = () => {
     window.print()
   }
@@ -83,8 +87,14 @@ function EditorWorkspace() {
               onUpdateCastMember={updateCastMember}
               onDeleteCastMember={deleteCastMember}
               onRestoreCastMember={restoreCastMember}
-              onResetToBlank={resetToBlank}
-              onLoadSample={loadSample}
+              onResetToBlank={() => {
+                setForceShowErrors(false)
+                resetToBlank()
+              }}
+              onLoadSample={() => {
+                setForceShowErrors(false)
+                loadSample()
+              }}
               onPreview={() => navigate('/preview')}
               forceShowErrors={forceShowErrors}
             />

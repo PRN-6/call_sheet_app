@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type {
   CallSheet,
   CastMember,
@@ -34,26 +34,29 @@ export function useCallSheetDraft() {
     }
   })
 
-  const commit = useCallback((updater: (prev: CallSheet) => CallSheet) => {
-    setState((prevState) => {
-      const nextCallSheet: CallSheet = {
-        ...updater(prevState.callSheet),
-        updatedAt: new Date().toISOString(),
-      }
-      const saveResult = saveDraft(nextCallSheet)
+  // Keep a synchronous ref so updates & deletions never rely on side effects inside React state updaters.
+  const callSheetRef = useRef<CallSheet>(state.callSheet)
 
-      return {
-        callSheet: nextCallSheet,
-        storageAvailable: saveResult.storageAvailable,
-        saveState: !saveResult.storageAvailable
-          ? 'unavailable'
-          : saveResult.ok
-            ? 'saved'
-            : 'error',
-        saveError: saveResult.error ?? null,
-        corruptRecovered: prevState.corruptRecovered,
-      }
-    })
+  const commit = useCallback((updater: (prev: CallSheet) => CallSheet) => {
+    const nextCallSheet: CallSheet = {
+      ...updater(callSheetRef.current),
+      updatedAt: new Date().toISOString(),
+    }
+    callSheetRef.current = nextCallSheet
+
+    const saveResult = saveDraft(nextCallSheet)
+
+    setState((prevState) => ({
+      callSheet: nextCallSheet,
+      storageAvailable: saveResult.storageAvailable,
+      saveState: !saveResult.storageAvailable
+        ? 'unavailable'
+        : saveResult.ok
+          ? 'saved'
+          : 'error',
+      saveError: saveResult.error ?? null,
+      corruptRecovered: prevState.corruptRecovered,
+    }))
   }, [])
 
   const updateShootDetails = useCallback(
@@ -109,14 +112,14 @@ export function useCallSheetDraft() {
 
   const deleteScene = useCallback(
     (id: string): Scene | null => {
-      let removed: Scene | null = null
-      commit((prev) => {
-        removed = prev.scenes.find((s) => s.id === id) ?? null
-        return {
-          ...prev,
-          scenes: prev.scenes.filter((s) => s.id !== id),
-        }
-      })
+      const removed =
+        callSheetRef.current.scenes.find((scene) => scene.id === id) ?? null
+      if (!removed) return null
+
+      commit((prev) => ({
+        ...prev,
+        scenes: prev.scenes.filter((scene) => scene.id !== id),
+      }))
       return removed
     },
     [commit],
@@ -177,14 +180,14 @@ export function useCallSheetDraft() {
 
   const deleteCastMember = useCallback(
     (id: string): CastMember | null => {
-      let removed: CastMember | null = null
-      commit((prev) => {
-        removed = prev.cast.find((m) => m.id === id) ?? null
-        return {
-          ...prev,
-          cast: prev.cast.filter((m) => m.id !== id),
-        }
-      })
+      const removed =
+        callSheetRef.current.cast.find((member) => member.id === id) ?? null
+      if (!removed) return null
+
+      commit((prev) => ({
+        ...prev,
+        cast: prev.cast.filter((member) => member.id !== id),
+      }))
       return removed
     },
     [commit],

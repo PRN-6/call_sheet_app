@@ -46,21 +46,21 @@ export function SharedCallSheetPage({
       {/* Minimal Read-Only Shared Header */}
       <header className="sticky top-0 z-40 border-b border-[#E6E5DF] bg-[#FFFFFF] print:hidden">
         <div className="mx-auto flex h-13 max-w-[860px] items-center justify-between gap-3 px-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#20211F] text-[#B77A42]">
+          <div className="flex items-center gap-2">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-[#20211F] text-[#B77A42]">
               <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#20211F]">
               CallSheet
             </span>
-            <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#E6E5DF] bg-[#FAF9F6] px-2 py-0.5 text-[11.5px] font-medium text-[#777873]">
-              <Lock className="h-3 w-3" aria-hidden="true" />
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border border-[#E6E5DF] bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium text-[#777873]">
+              <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Read-only</span>
             </span>
           </div>
 
           {decodeResult.ok ? (
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -75,7 +75,8 @@ export function SharedCallSheetPage({
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy Link</span>
+                    <span className="hidden sm:inline">Copy Link</span>
+                    <span className="sm:hidden">Copy</span>
                   </>
                 )}
               </Button>

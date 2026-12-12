@@ -33,7 +33,7 @@ export function CallSheetDocument({ callSheet }: CallSheetDocumentProps) {
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#B77A42] print-preserve-color">
             Production Call Sheet
           </p>
-          <h1 className="font-serif text-[26px] font-medium leading-[1.15] tracking-[-0.015em] text-[#20211F] sm:text-[32px]">
+          <h1 className="font-serif text-[26px] font-medium leading-[1.15] tracking-[-0.015em] break-words text-[#20211F] sm:text-[32px]">
             {productionTitle}
           </h1>
           <div className="flex items-center gap-2 pt-0.5 text-[13.5px] font-medium text-[#20211F]">
@@ -72,7 +72,7 @@ export function CallSheetDocument({ callSheet }: CallSheetDocumentProps) {
             className="mt-0.5 h-4 w-4 shrink-0 text-[#B77A42] print-preserve-color"
             aria-hidden="true"
           />
-          <p className="text-[14.5px] font-medium leading-snug text-[#20211F]">
+          <p className="text-[14.5px] font-medium leading-snug break-words text-[#20211F]">
             {locationText}
           </p>
         </div>
@@ -120,7 +120,7 @@ export function CallSheetDocument({ callSheet }: CallSheetDocumentProps) {
                   <td className="py-2.5 pr-2 pl-2.5 align-top font-semibold tabular-nums text-[#20211F] sm:pl-3">
                     {scene.sceneNumber}
                   </td>
-                  <td className="py-2.5 px-2 align-top leading-snug text-[#20211F]">
+                  <td className="py-2.5 px-2 align-top leading-snug break-words text-[#20211F]">
                     {scene.description}
                   </td>
                   <td className="whitespace-nowrap py-2.5 pl-2 pr-2.5 text-right align-top font-medium tabular-nums text-[#20211F] sm:pr-3">
@@ -158,15 +158,15 @@ export function CallSheetDocument({ callSheet }: CallSheetDocumentProps) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="print-preserve-color border-y border-[#20211F]/20 bg-[#FAF9F6] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#777873]">
-                <th scope="col" className="w-[37%] py-2 pr-2 pl-2.5 sm:pl-3">
+                <th scope="col" className="w-[36%] py-2 pr-2 pl-2.5 sm:pl-3">
                   Actor
                 </th>
-                <th scope="col" className="w-[37%] py-2 px-2">
+                <th scope="col" className="w-[36%] py-2 px-2">
                   Character
                 </th>
                 <th
                   scope="col"
-                  className="w-[26%] py-2 pl-2 pr-2.5 text-right sm:pr-3"
+                  className="w-[28%] whitespace-nowrap py-2 pl-2 pr-2.5 text-right sm:pr-3"
                 >
                   Call Time
                 </th>
@@ -175,10 +175,10 @@ export function CallSheetDocument({ callSheet }: CallSheetDocumentProps) {
             <tbody className="divide-y divide-[#E6E5DF] text-[13px] sm:text-[13.5px]">
               {cast.map((member) => (
                 <tr key={member.id} className="print-avoid-break">
-                  <td className="py-2.5 pr-2 pl-2.5 align-top font-medium text-[#20211F] sm:pl-3">
+                  <td className="py-2.5 pr-2 pl-2.5 align-top font-medium break-words text-[#20211F] sm:pl-3">
                     {member.actorName}
                   </td>
-                  <td className="py-2.5 px-2 align-top text-[#777873]">
+                  <td className="py-2.5 px-2 align-top break-words text-[#777873]">
                     {member.characterName}
                   </td>
                   <td className="whitespace-nowrap py-2.5 pl-2 pr-2.5 text-right align-top font-semibold tabular-nums text-[#20211F] sm:pr-3">
@@ -204,7 +204,7 @@ export function CallSheetDocument({ callSheet }: CallSheetDocumentProps) {
             Production Notes
           </h2>
           <div className="print-preserve-color rounded-[3px] border border-[#E6E5DF] border-l-[3px] border-l-[#B77A42] bg-[#FAF9F6] px-4 py-3">
-            <p className="whitespace-pre-line text-[13px] leading-relaxed text-[#20211F] sm:text-[13.5px]">
+            <p className="whitespace-pre-line break-words text-[13px] leading-relaxed text-[#20211F] sm:text-[13.5px]">
               {shootDetails.productionNotes.trim()}
             </p>
           </div>

@@ -142,7 +142,12 @@ export function AppHeader({
               <span>Print</span>
             </Button>
           ) : (
-            <Button type="button" size="sm" onClick={onNavigatePreview}>
+            <Button
+              type="button"
+              size="sm"
+              className="hidden sm:inline-flex"
+              onClick={onNavigatePreview}
+            >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Preview</span>
             </Button>
