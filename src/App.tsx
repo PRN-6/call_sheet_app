@@ -1,121 +1,152 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import { MotionConfig } from 'motion/react'
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
+import { useCallSheetDraft } from '@/hooks/useCallSheetDraft'
+import { extractShareTokenFromHash } from '@/lib/sharing'
+import { ShareDialog } from '@/components/callsheet/ShareDialog'
+import { AppHeader } from '@/components/layout/AppHeader'
+import { EditorPage } from '@/pages/EditorPage'
+import { PreviewPage } from '@/pages/PreviewPage'
+import { SharedCallSheetPage } from '@/pages/SharedCallSheetPage'
 
-function App() {
-  const [count, setCount] = useState(0)
+function EditorWorkspace() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const isPreview = location.pathname === '/preview'
+
+  const {
+    callSheet,
+    saveState,
+    saveError,
+    corruptRecovered,
+    dismissCorruptNotice,
+    updateShootDetails,
+    addScene,
+    updateScene,
+    deleteScene,
+    restoreScene,
+    addCastMember,
+    updateCastMember,
+    deleteCastMember,
+    restoreCastMember,
+    resetToBlank,
+    loadSample,
+  } = useCallSheetDraft()
+
+  const [shareOpen, setShareOpen] = useState(false)
+  const [forceShowErrors, setForceShowErrors] = useState(false)
+
+  const handlePrint = () => {
+    window.print()
+  }
+
+  const handleFixInEditor = () => {
+    setForceShowErrors(true)
+    navigate('/')
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-[#F7F6F2] text-[#20211F]">
+      <AppHeader
+        productionName={callSheet.shootDetails.productionName}
+        saveState={saveState}
+        updatedAt={callSheet.updatedAt}
+        isPreview={isPreview}
+        onOpenShare={() => setShareOpen(true)}
+        onNavigatePreview={() => navigate('/preview')}
+        onPrint={handlePrint}
+      />
 
-      <div className="ticks"></div>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <EditorPage
+              callSheet={callSheet}
+              saveState={saveState}
+              saveError={saveError}
+              corruptRecovered={corruptRecovered}
+              onDismissCorruptNotice={dismissCorruptNotice}
+              onUpdateShootDetails={updateShootDetails}
+              onAddScene={addScene}
+              onUpdateScene={updateScene}
+              onDeleteScene={deleteScene}
+              onRestoreScene={restoreScene}
+              onAddCastMember={addCastMember}
+              onUpdateCastMember={updateCastMember}
+              onDeleteCastMember={deleteCastMember}
+              onRestoreCastMember={restoreCastMember}
+              onResetToBlank={resetToBlank}
+              onLoadSample={loadSample}
+              onPreview={() => navigate('/preview')}
+              forceShowErrors={forceShowErrors}
+            />
+          }
+        />
+        <Route
+          path="/preview"
+          element={
+            <PreviewPage
+              callSheet={callSheet}
+              onBackToEditor={() => navigate('/')}
+              onOpenShare={() => setShareOpen(true)}
+              onPrint={handlePrint}
+            />
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        callSheet={callSheet}
+        onFixInEditor={handleFixInEditor}
+      />
+    </div>
+  )
+}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+export function App() {
+  const [hash, setHash] = useState(() =>
+    typeof window !== 'undefined' ? window.location.hash : '',
+  )
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setHash(window.location.hash)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const isSharedMode = extractShareTokenFromHash(hash) !== null
+
+  const handleExitSharedMode = () => {
+    window.history.replaceState(null, '', '/')
+    setHash('')
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {isSharedMode ? (
+        <SharedCallSheetPage
+          hash={hash}
+          onExitSharedMode={handleExitSharedMode}
+        />
+      ) : (
+        <BrowserRouter>
+          <EditorWorkspace />
+        </BrowserRouter>
+      )}
+    </MotionConfig>
   )
 }
 
