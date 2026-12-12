@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import type { Scene } from '@/types/callsheet'
 import { formatTimeDisplay } from '@/lib/formatting'
 import {
@@ -27,29 +27,32 @@ interface SceneFormDialogProps {
   onSubmit: (values: Omit<Scene, 'id'>) => void
 }
 
-export function SceneFormDialog({
-  open,
-  onOpenChange,
+interface SceneFormBodyProps {
+  initialScene: Scene | null
+  defaultShootingTime: string
+  onCancel: () => void
+  onSubmit: (values: Omit<Scene, 'id'>) => void
+}
+
+function SceneFormBody({
   initialScene,
   defaultShootingTime,
+  onCancel,
   onSubmit,
-}: SceneFormDialogProps) {
+}: SceneFormBodyProps) {
   const isEditing = initialScene !== null
 
-  const [sceneNumber, setSceneNumber] = useState('')
-  const [shootingTime, setShootingTime] = useState(defaultShootingTime)
-  const [description, setDescription] = useState('')
+  const [sceneNumber, setSceneNumber] = useState(
+    initialScene?.sceneNumber ?? '',
+  )
+  const [shootingTime, setShootingTime] = useState(
+    initialScene?.shootingTime ?? defaultShootingTime,
+  )
+  const [description, setDescription] = useState(
+    initialScene?.description ?? '',
+  )
   const [errors, setErrors] = useState<SceneFormErrors>({})
   const [submitted, setSubmitted] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    setSceneNumber(initialScene?.sceneNumber ?? '')
-    setShootingTime(initialScene?.shootingTime ?? defaultShootingTime)
-    setDescription(initialScene?.description ?? '')
-    setErrors({})
-    setSubmitted(false)
-  }, [open, initialScene, defaultShootingTime])
 
   const handleFieldChange = (
     field: 'sceneNumber' | 'shootingTime' | 'description',
@@ -82,8 +85,114 @@ export function SceneFormDialog({
     }
 
     onSubmit(values)
-    onOpenChange(false)
   }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="scene-number-input">
+            Scene Number <span className="text-[#B77A42]">*</span>
+          </Label>
+          <Input
+            id="scene-number-input"
+            value={sceneNumber}
+            onChange={(e) => handleFieldChange('sceneNumber', e.target.value)}
+            placeholder="e.g. 12A"
+            autoFocus
+            hasError={Boolean(errors.sceneNumber)}
+            aria-describedby={
+              errors.sceneNumber ? 'scene-number-error' : undefined
+            }
+          />
+          {errors.sceneNumber ? (
+            <p
+              id="scene-number-error"
+              className="text-[12px] text-[#B43C2E]"
+              role="alert"
+            >
+              {errors.sceneNumber}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="scene-time-input">
+              Shooting Time <span className="text-[#B77A42]">*</span>
+            </Label>
+            {shootingTime && !errors.shootingTime ? (
+              <span className="tabular-nums text-[11.5px] text-[#777873]">
+                {formatTimeDisplay(shootingTime)}
+              </span>
+            ) : null}
+          </div>
+          <Input
+            id="scene-time-input"
+            type="time"
+            value={shootingTime}
+            onChange={(e) => handleFieldChange('shootingTime', e.target.value)}
+            hasError={Boolean(errors.shootingTime)}
+            aria-describedby={
+              errors.shootingTime ? 'scene-time-error' : undefined
+            }
+          />
+          {errors.shootingTime ? (
+            <p
+              id="scene-time-error"
+              className="text-[12px] text-[#B43C2E]"
+              role="alert"
+            >
+              {errors.shootingTime}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="scene-description-input">
+          Short Description <span className="text-[#B77A42]">*</span>
+        </Label>
+        <Textarea
+          id="scene-description-input"
+          rows={3}
+          value={description}
+          onChange={(e) => handleFieldChange('description', e.target.value)}
+          placeholder="e.g. INT. FERRY CABIN — DAY — Nora and Sam argue by the window"
+          hasError={Boolean(errors.description)}
+          aria-describedby={
+            errors.description ? 'scene-description-error' : undefined
+          }
+        />
+        {errors.description ? (
+          <p
+            id="scene-description-error"
+            className="text-[12px] text-[#B43C2E]"
+            role="alert"
+          >
+            {errors.description}
+          </p>
+        ) : null}
+      </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">{isEditing ? 'Save Scene' : 'Add Scene'}</Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+export function SceneFormDialog({
+  open,
+  onOpenChange,
+  initialScene,
+  defaultShootingTime,
+  onSubmit,
+}: SceneFormDialogProps) {
+  const isEditing = initialScene !== null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -95,108 +204,18 @@ export function SceneFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="scene-number-input">
-                Scene Number <span className="text-[#B77A42]">*</span>
-              </Label>
-              <Input
-                id="scene-number-input"
-                value={sceneNumber}
-                onChange={(e) => handleFieldChange('sceneNumber', e.target.value)}
-                placeholder="e.g. 12A"
-                autoFocus
-                hasError={Boolean(errors.sceneNumber)}
-                aria-describedby={
-                  errors.sceneNumber ? 'scene-number-error' : undefined
-                }
-              />
-              {errors.sceneNumber ? (
-                <p
-                  id="scene-number-error"
-                  className="text-[12px] text-[#B43C2E]"
-                  role="alert"
-                >
-                  {errors.sceneNumber}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="scene-time-input">
-                  Shooting Time <span className="text-[#B77A42]">*</span>
-                </Label>
-                {shootingTime && !errors.shootingTime ? (
-                  <span className="tabular-nums text-[11.5px] text-[#777873]">
-                    {formatTimeDisplay(shootingTime)}
-                  </span>
-                ) : null}
-              </div>
-              <Input
-                id="scene-time-input"
-                type="time"
-                value={shootingTime}
-                onChange={(e) =>
-                  handleFieldChange('shootingTime', e.target.value)
-                }
-                hasError={Boolean(errors.shootingTime)}
-                aria-describedby={
-                  errors.shootingTime ? 'scene-time-error' : undefined
-                }
-              />
-              {errors.shootingTime ? (
-                <p
-                  id="scene-time-error"
-                  className="text-[12px] text-[#B43C2E]"
-                  role="alert"
-                >
-                  {errors.shootingTime}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="scene-description-input">
-              Short Description <span className="text-[#B77A42]">*</span>
-            </Label>
-            <Textarea
-              id="scene-description-input"
-              rows={3}
-              value={description}
-              onChange={(e) => handleFieldChange('description', e.target.value)}
-              placeholder="e.g. INT. FERRY CABIN — DAY — Nora and Sam argue by the window"
-              hasError={Boolean(errors.description)}
-              aria-describedby={
-                errors.description ? 'scene-description-error' : undefined
-              }
-            />
-            {errors.description ? (
-              <p
-                id="scene-description-error"
-                className="text-[12px] text-[#B43C2E]"
-                role="alert"
-              >
-                {errors.description}
-              </p>
-            ) : null}
-          </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit">
-              {isEditing ? 'Save Scene' : 'Add Scene'}
-            </Button>
-          </DialogFooter>
-        </form>
+        {open ? (
+          <SceneFormBody
+            key={initialScene?.id ?? 'new'}
+            initialScene={initialScene}
+            defaultShootingTime={defaultShootingTime}
+            onCancel={() => onOpenChange(false)}
+            onSubmit={(values) => {
+              onSubmit(values)
+              onOpenChange(false)
+            }}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   )

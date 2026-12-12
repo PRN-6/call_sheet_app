@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AlertCircle, Check, Copy, ExternalLink } from 'lucide-react'
 import type { CallSheet } from '@/types/callsheet'
 import { buildShareUrl } from '@/lib/sharing'
@@ -31,12 +31,13 @@ export function ShareDialog({
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
 
-  useEffect(() => {
-    if (!open) {
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
       setCopied(false)
       setCopyFailed(false)
     }
-  }, [open])
+    onOpenChange(nextOpen)
+  }
 
   const detailErrors = useMemo(
     () => validateShootDetails(callSheet.shootDetails),
@@ -62,7 +63,7 @@ export function ShareDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Share Call Sheet</DialogTitle>
@@ -96,7 +97,7 @@ export function ShareDialog({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => onOpenChange(false)}
+                onClick={() => handleOpenChange(false)}
               >
                 Close
               </Button>
@@ -104,7 +105,7 @@ export function ShareDialog({
                 <Button
                   type="button"
                   onClick={() => {
-                    onOpenChange(false)
+                    handleOpenChange(false)
                     onFixInEditor()
                   }}
                 >
@@ -156,11 +157,7 @@ export function ShareDialog({
             </div>
 
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                asChild
-              >
+              <Button type="button" variant="outline" asChild>
                 <a href={shareUrl} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Open Read-Only View</span>
@@ -169,7 +166,7 @@ export function ShareDialog({
               <Button
                 type="button"
                 variant="default"
-                onClick={() => onOpenChange(false)}
+                onClick={() => handleOpenChange(false)}
               >
                 Done
               </Button>
