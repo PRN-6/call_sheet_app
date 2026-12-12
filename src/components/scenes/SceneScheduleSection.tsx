@@ -65,9 +65,15 @@ export function SceneScheduleSection({
   }
 
   return (
-    <section aria-labelledby="scene-schedule-heading" className="space-y-3">
+    <section
+      aria-labelledby="scene-schedule-heading"
+      className="space-y-3 border-t border-[#E6E5DF] pt-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
+          <span className="tabular-nums text-[11px] font-semibold tracking-[0.08em] text-[#B77A42]">
+            02
+          </span>
           <h2
             id="scene-schedule-heading"
             className="text-[14px] font-semibold tracking-[-0.01em] text-[#20211F]"
@@ -78,7 +84,7 @@ export function SceneScheduleSection({
             {scenes.length} {scenes.length === 1 ? 'scene' : 'scenes'}
           </span>
           <span className="hidden text-[12px] text-[#777873] sm:inline">
-            · Sorted chronologically
+            · Chronological order
           </span>
         </div>
 
@@ -93,14 +99,14 @@ export function SceneScheduleSection({
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-[#E6E5DF] bg-[#FFFFFF]">
+      <div className="overflow-hidden rounded-[4px] border border-[#DCDAD2] bg-[#FFFFFF]">
         {scenes.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <p className="text-[13.5px] font-medium text-[#20211F]">
               No scenes scheduled yet
             </p>
             <p className="mt-1 text-[12.5px] text-[#777873]">
-              Add each scene with its shooting time to generate the chronological strip.
+              Add each scene with its shooting time to build the daily schedule.
             </p>
             <Button
               type="button"
@@ -119,17 +125,17 @@ export function SceneScheduleSection({
             <div className="hidden sm:block">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#E6E5DF] bg-[#FAF9F6] text-[11px] font-medium uppercase tracking-[0.06em] text-[#777873]">
-                    <th scope="col" className="w-[100px] px-4 py-2.5">
+                  <tr className="border-b border-[#E6E5DF] bg-[#FAF9F6] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#777873]">
+                    <th scope="col" className="w-[88px] px-3.5 py-2">
                       Scene
                     </th>
-                    <th scope="col" className="px-4 py-2.5">
+                    <th scope="col" className="px-3.5 py-2">
                       Description
                     </th>
-                    <th scope="col" className="w-[120px] px-4 py-2.5">
+                    <th scope="col" className="w-[110px] px-3.5 py-2">
                       Time
                     </th>
-                    <th scope="col" className="w-[92px] px-4 py-2.5 text-right">
+                    <th scope="col" className="w-[84px] px-3.5 py-2 text-right">
                       Actions
                     </th>
                   </tr>
@@ -138,19 +144,19 @@ export function SceneScheduleSection({
                   {scenes.map((scene) => (
                     <tr
                       key={scene.id}
-                      className="transition-colors duration-100 hover:bg-[#FAF9F6]/70"
+                      className="transition-colors duration-100 hover:bg-[#FAF9F6]"
                     >
-                      <td className="px-4 py-2.5 align-top font-semibold tabular-nums text-[#20211F]">
+                      <td className="px-3.5 py-2.5 align-top font-semibold tabular-nums text-[#20211F]">
                         {scene.sceneNumber}
                       </td>
-                      <td className="px-4 py-2.5 align-top leading-snug break-words text-[#20211F]">
+                      <td className="px-3.5 py-2.5 align-top leading-snug break-words text-[#20211F]">
                         {scene.description}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2.5 align-top font-medium tabular-nums text-[#20211F]">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 align-top font-medium tabular-nums text-[#20211F]">
                         {formatTimeDisplay(scene.shootingTime)}
                       </td>
-                      <td className="px-4 py-2 text-right align-top">
-                        <div className="inline-flex items-center justify-end gap-1">
+                      <td className="px-3.5 py-1.5 text-right align-top">
+                        <div className="inline-flex items-center justify-end gap-0.5">
                           <Button
                             type="button"
                             variant="ghost"
@@ -181,21 +187,24 @@ export function SceneScheduleSection({
               </table>
             </div>
 
-            {/* Mobile Compact List */}
+            {/* Mobile Hairline Ledger Rows */}
             <div className="divide-y divide-[#E6E5DF] sm:hidden">
               {scenes.map((scene) => (
                 <div key={scene.id} className="px-3.5 py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-[4px] border border-[#E6E5DF] bg-[#FAF9F6] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[#20211F]">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.06em] tabular-nums text-[#20211F]">
                         Sc. {scene.sceneNumber}
                       </span>
-                      <span className="text-[13px] font-medium tabular-nums text-[#20211F]">
+                      <span className="text-[#E6E5DF]" aria-hidden="true">
+                        /
+                      </span>
+                      <span className="text-[13px] font-medium tabular-nums text-[#B77A42]">
                         {formatTimeDisplay(scene.shootingTime)}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       <Button
                         type="button"
                         variant="ghost"
@@ -218,7 +227,7 @@ export function SceneScheduleSection({
                       </Button>
                     </div>
                   </div>
-                  <p className="mt-1.5 text-[13.5px] leading-snug break-words text-[#20211F]">
+                  <p className="mt-1 text-[13.5px] leading-snug break-words text-[#20211F]">
                     {scene.description}
                   </p>
                 </div>

@@ -1,4 +1,4 @@
-import { Clapperboard, Eye, Printer, Share2 } from 'lucide-react'
+import { Printer, Share2 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import type { DraftSaveState } from '@/hooks/useCallSheetDraft'
 import { formatSavedTimestamp } from '@/lib/formatting'
@@ -29,71 +29,75 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E6E5DF] bg-[#FFFFFF] print:hidden">
-      <div className="mx-auto flex h-13 max-w-[1040px] items-center justify-between gap-2 px-3 sm:px-6">
-        {/* Left: Brand + Current Production Name */}
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="mx-auto flex h-12 max-w-[1000px] items-center justify-between gap-3 px-4 sm:px-6">
+        {/* Left: Pure typographic wordmark + production context */}
+        <div className="flex min-w-0 items-center gap-3">
           <NavLink
             to="/"
-            className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20211F]"
+            className="flex shrink-0 items-center gap-2 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20211F]"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#20211F] text-[#B77A42]">
-              <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#20211F]">
+            <span
+              className="h-3.5 w-[2.5px] bg-[#B77A42]"
+              aria-hidden="true"
+            />
+            <span className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#20211F]">
               CallSheet
             </span>
           </NavLink>
 
           <span
-            className="hidden text-[#E6E5DF] sm:inline"
+            className="hidden h-3.5 w-[1px] bg-[#E6E5DF] sm:inline-block"
             aria-hidden="true"
-          >
-            /
-          </span>
+          />
+
           <span
-            className="hidden truncate text-[13px] font-medium text-[#777873] sm:inline sm:max-w-[180px] md:max-w-[240px]"
+            className="hidden truncate text-[13px] font-normal text-[#777873] sm:inline sm:max-w-[190px] md:max-w-[260px]"
             title={displayTitle}
           >
             {displayTitle}
           </span>
         </div>
 
-        {/* Center: Editor / Preview segmented navigation */}
-        <nav
-          aria-label="Primary workspace navigation"
-          className="flex items-center rounded-md border border-[#E6E5DF] bg-[#FAF9F6] p-0.5"
-        >
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              cn(
-                'rounded-[4px] px-2.5 py-1 text-[12.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20211F]',
-                isActive
-                  ? 'bg-[#FFFFFF] text-[#20211F] shadow-[0_1px_2px_rgba(32,33,31,0.06)]'
-                  : 'text-[#777873] hover:text-[#20211F]',
-              )
-            }
+        {/* Center/Right: Hairline underline navigation + status + actions */}
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <nav
+            aria-label="Primary workspace navigation"
+            className="flex h-12 items-stretch gap-4"
           >
-            Editor
-          </NavLink>
-          <NavLink
-            to="/preview"
-            className={({ isActive }) =>
-              cn(
-                'rounded-[4px] px-2.5 py-1 text-[12.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20211F]',
-                isActive
-                  ? 'bg-[#FFFFFF] text-[#20211F] shadow-[0_1px_2px_rgba(32,33,31,0.06)]'
-                  : 'text-[#777873] hover:text-[#20211F]',
-              )
-            }
-          >
-            Preview
-          </NavLink>
-        </nav>
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                cn(
+                  'relative flex items-center text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none',
+                  isActive
+                    ? 'text-[#20211F] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[#20211F]'
+                    : 'text-[#777873] hover:text-[#20211F]',
+                )
+              }
+            >
+              Editor
+            </NavLink>
+            <NavLink
+              to="/preview"
+              className={({ isActive }) =>
+                cn(
+                  'relative flex items-center text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none',
+                  isActive
+                    ? 'text-[#20211F] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[#20211F]'
+                    : 'text-[#777873] hover:text-[#20211F]',
+                )
+              }
+            >
+              Preview
+            </NavLink>
+          </nav>
 
-        {/* Right: Save status + Share + Primary action */}
-        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className="hidden h-3.5 w-[1px] bg-[#E6E5DF] md:inline-block"
+            aria-hidden="true"
+          />
+
           <div
             className="hidden items-center gap-1.5 text-[12px] text-[#777873] md:flex"
             aria-live="polite"
@@ -125,33 +129,34 @@ export function AppHeader({
             </span>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onOpenShare}
-            aria-label="Share call sheet link"
-          >
-            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Share</span>
-          </Button>
-
-          {isPreview ? (
-            <Button type="button" size="sm" onClick={onPrint}>
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Print</span>
-            </Button>
-          ) : (
+          <div className="flex items-center gap-1.5">
             <Button
               type="button"
+              variant="outline"
               size="sm"
-              className="hidden sm:inline-flex"
-              onClick={onNavigatePreview}
+              onClick={onOpenShare}
+              aria-label="Share call sheet link"
             >
-              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Preview</span>
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Share</span>
             </Button>
-          )}
+
+            {isPreview ? (
+              <Button type="button" size="sm" onClick={onPrint}>
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Print</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                className="hidden sm:inline-flex"
+                onClick={onNavigatePreview}
+              >
+                <span>Preview</span>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </header>

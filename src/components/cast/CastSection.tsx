@@ -46,20 +46,26 @@ export function CastSection({
   }
 
   return (
-    <section aria-labelledby="cast-section-heading" className="space-y-3">
+    <section
+      aria-labelledby="cast-section-heading"
+      className="space-y-3 border-t border-[#E6E5DF] pt-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
+          <span className="tabular-nums text-[11px] font-semibold tracking-[0.08em] text-[#B77A42]">
+            03
+          </span>
           <h2
             id="cast-section-heading"
             className="text-[14px] font-semibold tracking-[-0.01em] text-[#20211F]"
           >
-            Cast
+            Cast Calls
           </h2>
           <span className="tabular-nums text-[12px] text-[#777873]">
             {cast.length} {cast.length === 1 ? 'member' : 'members'}
           </span>
           <span className="hidden text-[12px] text-[#777873] sm:inline">
-            · Sorted by individual call time
+            · Sorted by call time
           </span>
         </div>
 
@@ -74,7 +80,7 @@ export function CastSection({
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-[#E6E5DF] bg-[#FFFFFF]">
+      <div className="overflow-hidden rounded-[4px] border border-[#DCDAD2] bg-[#FFFFFF]">
         {cast.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <p className="text-[13.5px] font-medium text-[#20211F]">
@@ -100,17 +106,17 @@ export function CastSection({
             <div className="hidden sm:block">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#E6E5DF] bg-[#FAF9F6] text-[11px] font-medium uppercase tracking-[0.06em] text-[#777873]">
-                    <th scope="col" className="px-4 py-2.5">
+                  <tr className="border-b border-[#E6E5DF] bg-[#FAF9F6] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#777873]">
+                    <th scope="col" className="px-3.5 py-2">
                       Actor
                     </th>
-                    <th scope="col" className="px-4 py-2.5">
+                    <th scope="col" className="px-3.5 py-2">
                       Character
                     </th>
-                    <th scope="col" className="w-[130px] px-4 py-2.5">
+                    <th scope="col" className="w-[120px] px-3.5 py-2">
                       Call Time
                     </th>
-                    <th scope="col" className="w-[92px] px-4 py-2.5 text-right">
+                    <th scope="col" className="w-[84px] px-3.5 py-2 text-right">
                       Actions
                     </th>
                   </tr>
@@ -119,19 +125,19 @@ export function CastSection({
                   {cast.map((member) => (
                     <tr
                       key={member.id}
-                      className="transition-colors duration-100 hover:bg-[#FAF9F6]/70"
+                      className="transition-colors duration-100 hover:bg-[#FAF9F6]"
                     >
-                      <td className="px-4 py-2.5 font-medium break-words text-[#20211F]">
+                      <td className="px-3.5 py-2.5 font-medium break-words text-[#20211F]">
                         {member.actorName}
                       </td>
-                      <td className="px-4 py-2.5 break-words text-[#777873]">
+                      <td className="px-3.5 py-2.5 break-words text-[#777873]">
                         {member.characterName}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2.5 font-medium tabular-nums text-[#20211F]">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-medium tabular-nums text-[#20211F]">
                         {formatTimeDisplay(member.callTime)}
                       </td>
-                      <td className="px-4 py-2 text-right">
-                        <div className="inline-flex items-center justify-end gap-1">
+                      <td className="px-3.5 py-1.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-0.5">
                           <Button
                             type="button"
                             variant="ghost"
@@ -162,7 +168,7 @@ export function CastSection({
               </table>
             </div>
 
-            {/* Mobile Compact List */}
+            {/* Mobile Hairline Ledger Rows */}
             <div className="divide-y divide-[#E6E5DF] sm:hidden">
               {cast.map((member) => (
                 <div
@@ -175,15 +181,15 @@ export function CastSection({
                         {member.actorName}
                       </span>
                       <span className="text-[12.5px] text-[#777873]">
-                        as {member.characterName}
+                        {member.characterName}
                       </span>
                     </div>
                     <p className="mt-0.5 text-[12.5px] font-medium tabular-nums text-[#B77A42]">
-                      Call: {formatTimeDisplay(member.callTime)}
+                      {formatTimeDisplay(member.callTime)}
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-0.5">
                     <Button
                       type="button"
                       variant="ghost"

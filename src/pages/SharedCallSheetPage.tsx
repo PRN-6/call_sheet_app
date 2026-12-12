@@ -1,12 +1,5 @@
 import { useMemo, useState } from 'react'
-import {
-  AlertTriangle,
-  Check,
-  Clapperboard,
-  Copy,
-  Lock,
-  Printer,
-} from 'lucide-react'
+import { AlertTriangle, Check, Copy, Lock, Printer } from 'lucide-react'
 import { motion } from 'motion/react'
 import { decodeCallSheetFromHash } from '@/lib/sharing'
 import { CallSheetDocument } from '@/components/callsheet/CallSheetDocument'
@@ -45,15 +38,18 @@ export function SharedCallSheetPage({
     <div className="min-h-screen bg-[#F7F6F2] text-[#20211F]">
       {/* Minimal Read-Only Shared Header */}
       <header className="sticky top-0 z-40 border-b border-[#E6E5DF] bg-[#FFFFFF] print:hidden">
-        <div className="mx-auto flex h-13 max-w-[860px] items-center justify-between gap-3 px-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-[#20211F] text-[#B77A42]">
-              <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
+        <div className="mx-auto flex h-12 max-w-[860px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span className="flex shrink-0 items-center gap-2">
+              <span
+                className="h-3.5 w-[2.5px] bg-[#B77A42]"
+                aria-hidden="true"
+              />
+              <span className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#20211F]">
+                CallSheet
+              </span>
             </span>
-            <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#20211F]">
-              CallSheet
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border border-[#E6E5DF] bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium text-[#777873]">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-[#E6E5DF] bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium text-[#777873]">
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Read-only</span>
             </span>
@@ -96,10 +92,10 @@ export function SharedCallSheetPage({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             role="alert"
-            className="mx-auto mt-6 max-w-[500px] rounded-md border border-[#E6E5DF] bg-[#FFFFFF] p-6"
+            className="mx-auto mt-6 max-w-[500px] rounded-[4px] border border-[#DCDAD2] bg-[#FFFFFF] p-6"
           >
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#B43C2E]/10 text-[#B43C2E]">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-[#B43C2E]/10 text-[#B43C2E]">
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="space-y-2">
@@ -110,7 +106,12 @@ export function SharedCallSheetPage({
                   {decodeResult.error}
                 </p>
                 <div className="pt-2">
-                  <Button type="button" variant="outline" size="sm" onClick={onExitSharedMode}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={onExitSharedMode}
+                  >
                     Open CallSheet Editor
                   </Button>
                 </div>

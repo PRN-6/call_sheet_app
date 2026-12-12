@@ -133,15 +133,15 @@ export function EditorPage({
     callSheet.cast.length === 0
 
   return (
-    <main className="mx-auto max-w-[900px] px-4 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto max-w-[920px] px-4 py-6 sm:px-6 sm:py-8">
       {/* Workspace Header */}
-      <div className="mb-6 flex flex-col gap-3 border-b border-[#E6E5DF] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[19px] font-semibold tracking-[-0.02em] text-[#20211F]">
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#20211F]">
             Call Sheet Editor
           </h1>
           <p className="mt-1 text-[13px] text-[#777873]">
-            Build your shoot schedule, assign cast call times, and generate a print-ready call sheet.
+            Configure shoot details, chronological scenes, and cast call times. Drafts save automatically in this browser.
           </p>
         </div>
 
@@ -234,7 +234,7 @@ export function EditorPage({
       ) : null}
 
       {/* Core Editor Sections */}
-      <div className="space-y-8">
+      <div className="space-y-7">
         <ShootDetailsForm
           details={callSheet.shootDetails}
           onChange={onUpdateShootDetails}
